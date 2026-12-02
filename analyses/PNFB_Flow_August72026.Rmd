@@ -123,7 +123,7 @@ plot.uM.Ar <- ggplot(data = PNFB_MIMS_fluxes, aes(x = Time, y = uM_Ar)) +
 plot.uM.Ar
 
 # Save file
-#ggsave("../figures/Hyde/MRW/Ar_conc.png", plot=plot.uM.Ar, device="png", path=NULL, scale=1, width=18.5, height=15, units = "cm", dpi=600, limitsize=TRUE, bg="white")
+#ggsave("../figures/Pitt/PNFB/Ar_conc.png", plot=plot.uM.Ar, device="png", path=NULL, scale=1, width=18.5, height=15, units = "cm", dpi=600, limitsize=TRUE, bg="white")
 ```
 
 ## Ar flux
@@ -161,7 +161,7 @@ plot.Ar.flux <- ggplot(data = PNFB_MIMS_fluxes, aes(x = Time, y = Ar_flux_umol_A
 plot.Ar.flux
 
 # Save file
-#ggsave("../figures/Hyde/MRW/Ar_flux.png", plot=plot.Ar.flux, device="png", path=NULL, scale=1, width=18.5, height=15, units = "cm", dpi=600, limitsize=TRUE, bg="white")
+#ggsave("../figures/Pitt/PNFB/Ar_flux.png", plot=plot.Ar.flux, device="png", path=NULL, scale=1, width=18.5, height=15, units = "cm", dpi=600, limitsize=TRUE, bg="white")
 ```
 
 ## N2-N flux
@@ -199,7 +199,7 @@ plot.N2.flux <- ggplot(data = PNFB_MIMS_fluxes, aes(x = Time, y = N2_flux_umol_N
 plot.N2.flux
 
 # Save file
-#ggsave("../figures/Hyde/MRW/N2_flux.png", plot=plot.N2.flux, device="png", path=NULL, scale=1, width=18.5, height=15, units = "cm", dpi=600, limitsize=TRUE, bg="white")
+#ggsave("../figures/Pitt/PNFB/N2_flux.png", plot=plot.N2.flux, device="png", path=NULL, scale=1, width=18.5, height=15, units = "cm", dpi=600, limitsize=TRUE, bg="white")
 ```
 
 ## O2 flux
@@ -237,7 +237,7 @@ plot.O2.flux <- ggplot(data = PNFB_MIMS_fluxes, aes(x = Time, y = O2_flux_umol_O
 plot.O2.flux
 
 # Save file
-#ggsave("../figures/Hyde/MRW/O2_flux.png", plot=plot.O2.flux, device="png", path=NULL, scale=1, width=18.5, height=15, units = "cm", dpi=600, limitsize=TRUE, bg="white")
+#ggsave("../figures/Pitt/PNFB/O2_flux.png", plot=plot.O2.flux, device="png", path=NULL, scale=1, width=18.5, height=15, units = "cm", dpi=600, limitsize=TRUE, bg="white")
 ```
 
 # Drop outliers, average time points

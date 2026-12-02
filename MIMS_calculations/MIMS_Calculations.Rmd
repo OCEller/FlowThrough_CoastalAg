@@ -322,8 +322,8 @@ calc_umoles <- function(temp, sal) {
 ##Insert (sample temp, sample sal) -----
 gas_ratios_stds <- calc_sample(14, 0)# <- Not used in calculations
 uM_nM_stds <- calc_umoles(22,0) # <-- For stds calculations
-uM_nM_fresh <- calc_umoles(22.1166667,0.12833333) # <-- For first set of data 
-uM_nM_salt <- calc_umoles(22.1333333,10.7033333) # <- For second set of data (may not be needed)
+uM_nM_fresh <- calc_umoles(22.01666667,3.27) # <-- For first set of data 
+uM_nM_salt <- calc_umoles(22.01666667,20.20) # <- For second set of data (may not be needed)
 
 #If any renamed, don't forget to replace all df names in future calculations
 ```
@@ -335,10 +335,10 @@ uM_nM_salt <- calc_umoles(22.1333333,10.7033333) # <- For second set of data (ma
   # YHR (June flow): "../data/Pitt/YHR/"
 
 # Updated, date file in repo, relative path
-MIMS_Data <- read_excel("~/Github/FlowThrough_CoastalAg/data/20260814_Finlay_MIMS_72Samples_ARScheck.xlsx",
+MIMS_Data <- read_excel("~/Github/FlowThrough_CoastalAg/data/Tyrrell/DN/20260911_Finlay_MIMS_72Samples.xlsx",
                         
-                  sheet = "Data",
-                   range = "A8:L121") # <- Adjust accordingly
+                  sheet = "20261016",
+                   range = "A12:S127") # <- Adjust accordingly
 
 #Depending on the name, you may need to adjust "sample" to "sample ID"
 
@@ -348,36 +348,36 @@ MIMS_Data <- read_excel("~/Github/FlowThrough_CoastalAg/data/20260814_Finlay_MIM
 ```{r}
 ##MIMS Drift -----
 #Row numbers should be your stds rows
-MIMS_Data$`N2:Ar` <- as.numeric(MIMS_Data$`N2:Ar`)
-MIMS_Data$`time run` <- as.numeric(MIMS_Data$`time run`)
-MIMS_Data$`O2:Ar` <- as.numeric(MIMS_Data$`O2:Ar`)
+MIMS_Data$`N2/Ar` <- as.numeric(MIMS_Data$`N2/Ar`)
+MIMS_Data$`Time` <- as.numeric(MIMS_Data$`Time`)
+MIMS_Data$`O2/Ar` <- as.numeric(MIMS_Data$`O2/Ar`)
 MIMS_Data$`40` <- as.numeric(MIMS_Data$`40`)
 
 MIMS_Drift_df <- data.frame(
   metric = c("Slope", "Intercept"),
 
   N2_Ar = c(
-    coef(lm(`N2:Ar` ~ `time run`, data = MIMS_Data[1:39, ]))[2],
-    coef(lm(`N2:Ar` ~ `time run`, data = MIMS_Data[1:39, ]))[1]
+    coef(lm(`N2/Ar` ~ `Time`, data = MIMS_Data[1:36, ]))[2],
+    coef(lm(`N2/Ar` ~ `Time`, data = MIMS_Data[1:36, ]))[1]
   ),
 
   O2_Ar = c(
-    coef(lm(`O2:Ar` ~ `time run`, data = MIMS_Data[1:39, ]))[2],
-    coef(lm(`O2:Ar` ~ `time run`, data = MIMS_Data[1:39, ]))[1]
+    coef(lm(`O2/Ar` ~ `Time`, data = MIMS_Data[1:36, ]))[2],
+    coef(lm(`O2/Ar` ~ `Time`, data = MIMS_Data[1:36, ]))[1]
   ),
   
   Ar = c(
-    coef(lm(`40` ~ `time run`, data = MIMS_Data[1:39, ]))[2],
-    coef(lm(`40` ~ `time run`, data = MIMS_Data[1:39, ]))[1]
+    coef(lm(`40` ~ `Time`, data = MIMS_Data[1:36, ]))[2],
+    coef(lm(`40` ~ `Time`, data = MIMS_Data[1:36, ]))[1]
   )
 )
 ## STDS Calculations -----
 
-#N2:Ar stnd
+#N2/Ar stnd
 slope_N2 <- MIMS_Drift_df$N2_Ar[MIMS_Drift_df$metric == "Slope"]
 intercept_N2 <- MIMS_Drift_df$N2_Ar[MIMS_Drift_df$metric == "Intercept"]
 
-#O2:Ar stnd
+#O2/Ar stnd
 slope_O2 <- MIMS_Drift_df$O2_Ar[MIMS_Drift_df$metric == "Slope"]
 intercept_O2 <- MIMS_Drift_df$O2_Ar[MIMS_Drift_df$metric == "Intercept"]
 
@@ -392,19 +392,19 @@ intercept_Ar <- MIMS_Drift_df$Ar[MIMS_Drift_df$metric == "Intercept"]
 uM_O2_uM_Ar_value <- uM_nM_stds$`uM_O2_32_to_Ar_40`
 
 #[uM N2]:[uM Ar] (sample)
-x <- MIMS_Data$`time run`[1:39]
+x <- MIMS_Data$`Time`[1:36]
 
 N2_Ar_stnd = slope_N2 * x + intercept_N2
   
 uM_N2_uM_Ar_sample_value <-
-  (MIMS_Data$`N2:Ar`[1:39] * uM_N2_uM_Ar_value) /
+  (MIMS_Data$`N2/Ar`[1:36] * uM_N2_uM_Ar_value) /
   N2_Ar_stnd
 
 #[uM O2]:[uM Ar] (sample)
 O2_Ar_stnd = slope_O2 * x + intercept_O2
 
 uM_O2_uM_Ar_sample_value <-
-  (MIMS_Data$`O2:Ar`[1:39] * uM_O2_uM_Ar_value) /
+  (MIMS_Data$`O2/Ar`[1:36] * uM_O2_uM_Ar_value) /
   O2_Ar_stnd
 
 #uM Ar (exp equilibrium)
@@ -422,7 +422,7 @@ mg_L_O2_value <- (uM_O2_value * 32) / 1000
 #uM Ar
 Ar_stnd <- slope_Ar * x + intercept_Ar
 
-uM_Ar_value <- (MIMS_Data$`40`[1:39]) * (uM_Ar_exp_value / Ar_stnd)
+uM_Ar_value <- (MIMS_Data$`40`[1:36]) * (uM_Ar_exp_value / Ar_stnd)
 
 #2STDEV_uMN
 STDEV_2_uMN_value = 2 * (sd(uM_N_value))
@@ -460,11 +460,11 @@ MIMS_stds_Calc <- data.frame(
 ## First Set of Samples Calculations
 #Rows should be your first set of samples rows (fresh)
 
-#N2:Ar stnd
+#N2/Ar stnd
 slope_N2 <- MIMS_Drift_df$N2_Ar[MIMS_Drift_df$metric == "Slope"]
 intercept_N2 <- MIMS_Drift_df$N2_Ar[MIMS_Drift_df$metric == "Intercept"]
 
-#O2:Ar stnd
+#O2/Ar stnd
 slope_O2 <- MIMS_Drift_df$O2_Ar[MIMS_Drift_df$metric == "Slope"]
 intercept_O2 <- MIMS_Drift_df$O2_Ar[MIMS_Drift_df$metric == "Intercept"]
 
@@ -479,19 +479,19 @@ intercept_Ar <- MIMS_Drift_df$Ar[MIMS_Drift_df$metric == "Intercept"]
 uM_O2_uM_Ar_value <- uM_nM_stds$`uM_O2_32_to_Ar_40`
 
 #[uM N2]:[uM Ar] (sample)
-x <- MIMS_Data$`time run`[42:77]
+x <- MIMS_Data$`Time`[47:75]
 
 N2_Ar_stnd = slope_N2 * x + intercept_N2
   
 uM_N2_uM_Ar_sample_value <-
-  (MIMS_Data$`N2:Ar`[42:77] * uM_N2_uM_Ar_value) /
+  (MIMS_Data$`N2/Ar`[47:75] * uM_N2_uM_Ar_value) /
   N2_Ar_stnd
 
 #[uM O2]:[uM Ar] (sample)
 O2_Ar_stnd = slope_O2 * x + intercept_O2
 
 uM_O2_uM_Ar_sample_value <-
-  (MIMS_Data$`O2:Ar`[42:77] * uM_O2_uM_Ar_value) /
+  (MIMS_Data$`O2/Ar`[47:75] * uM_O2_uM_Ar_value) /
   O2_Ar_stnd
 
 #uM Ar (exp equilibrium)
@@ -509,12 +509,12 @@ mg_L_O2_value <- (uM_O2_value * 32) / 1000
 #uM Ar
 Ar_stnd <- slope_Ar * x + intercept_Ar
 
-uM_Ar_value <- (MIMS_Data$`40`[42:77]) * (uM_Ar_exp_value / Ar_stnd)
+uM_Ar_value <- (MIMS_Data$`40`[47:75]) * (uM_Ar_exp_value / Ar_stnd)
 
 
 #Dataframe (adjust name as needed)
 MIMS_fresh_Calc <- data.frame(
-  `sample` = MIMS_Data$`sample`[42:77],
+  `sample` = MIMS_Data$`sample`[47:75],
   N2_Ar_stnd = slope_N2 * x + intercept_N2,
   O2_Ar_stnd = slope_O2 * x + intercept_O2,
   Ar_stnd = slope_Ar * x + intercept_Ar,
@@ -529,11 +529,11 @@ MIMS_fresh_Calc <- data.frame(
   uM_Ar = uM_Ar_value
 )
 
-MIMS_fresh_BP <- MIMS_fresh_Calc[c(34, 35, 36), ] # <-- Creating a separate df for BP rows to make future calculations easier (change to match dataset)
+MIMS_fresh_BP <- MIMS_fresh_Calc[c(7, 8, 9, 27, 28, 29), ] # <-- Creating a separate df for BP rows to make future calculations easier (change to match dataset)
 
 # MIMS_fresh_BP <- MIMS_fresh_BP[-c(1, 4), ] # <-- ONLY IF you need to remove some BP rows
 
-MIMS_fresh_Calc <- MIMS_fresh_Calc[-c(34, 35, 36), ] # <-- To remove BP rows
+MIMS_fresh_Calc <- MIMS_fresh_Calc[-c(7, 8, 9, 10, 20, 27, 28, 29), ] # <-- To remove BP & NA rows
 ```
 
 ## MIMS Second Set of Samples (Salt, etc.)
@@ -541,11 +541,11 @@ MIMS_fresh_Calc <- MIMS_fresh_Calc[-c(34, 35, 36), ] # <-- To remove BP rows
 ## Second Set of Samples Calculations
 # You may not need to run this chunk of code if you only are using one set of data that does not differ 
 
-#N2:Ar stnd
+#N2/Ar stnd
 slope_N2 <- MIMS_Drift_df$N2_Ar[MIMS_Drift_df$metric == "Slope"]
 intercept_N2 <- MIMS_Drift_df$N2_Ar[MIMS_Drift_df$metric == "Intercept"]
 
-#O2:Ar stnd
+#O2/Ar stnd
 slope_O2 <- MIMS_Drift_df$O2_Ar[MIMS_Drift_df$metric == "Slope"]
 intercept_O2 <- MIMS_Drift_df$O2_Ar[MIMS_Drift_df$metric == "Intercept"]
 
@@ -560,19 +560,19 @@ intercept_Ar <- MIMS_Drift_df$Ar[MIMS_Drift_df$metric == "Intercept"]
 uM_O2_uM_Ar_value <- uM_nM_stds$`uM_O2_32_to_Ar_40`
 
 #[uM N2]:[uM Ar] (sample)
-x <- MIMS_Data$`time run`[78:113]
+x <- MIMS_Data$`Time`[77:115]
 
 N2_Ar_stnd = slope_N2 * x + intercept_N2
   
 uM_N2_uM_Ar_sample_value <-
-  (MIMS_Data$`N2:Ar`[78:113] * uM_N2_uM_Ar_value) /
+  (MIMS_Data$`N2/Ar`[77:115] * uM_N2_uM_Ar_value) /
   N2_Ar_stnd
 
 #[uM O2]:[uM Ar] (sample)
 O2_Ar_stnd = slope_O2 * x + intercept_O2
 
 uM_O2_uM_Ar_sample_value <-
-  (MIMS_Data$`O2:Ar`[78:113] * uM_O2_uM_Ar_value) /
+  (MIMS_Data$`O2/Ar`[77:115] * uM_O2_uM_Ar_value) /
   O2_Ar_stnd
 
 #uM Ar (exp equilibrium)
@@ -590,12 +590,12 @@ mg_L_O2_value <- (uM_O2_value * 32) / 1000
 #uM Ar
 Ar_stnd <- slope_Ar * x + intercept_Ar
 
-uM_Ar_value <- (MIMS_Data$`40`[78:113]) * (uM_Ar_exp_value / Ar_stnd)
+uM_Ar_value <- (MIMS_Data$`40`[77:115]) * (uM_Ar_exp_value / Ar_stnd)
 
 
 #Dataframe (adjust name as needed)
 MIMS_salt_Calc <- data.frame(
-  `sample` = MIMS_Data$`sample`[78:113],
+  `sample` = MIMS_Data$`sample`[77:115],
   N2_Ar_stnd = slope_N2 * x + intercept_N2,
   O2_Ar_stnd = slope_O2 * x + intercept_O2,
   Ar_stnd = slope_Ar * x + intercept_Ar,
@@ -614,7 +614,7 @@ MIMS_salt_BP <- MIMS_salt_Calc[c(1, 2, 3), ] # <-- Creating a separate df for BP
 
 ### MIMS_salt_BP <- MIMS_salt_BP[-c(1, 4), ] # <-- ONLY IF you need to remove some BP rows
 
-MIMS_salt_Calc <- MIMS_salt_Calc[-c(1, 2, 3), ] # <-- To remove BP rows
+MIMS_salt_Calc <- MIMS_salt_Calc[-c(1, 2, 3, 10, 20, 30), ] # <-- To remove BP rows
 
 ```
 
@@ -667,28 +667,36 @@ Flow_rate_L_hr = Flow_Rates$Flow_rate_L_hr)
 ```
 
 ```{r}
-#Averaged flow rate for both sets (averaging per core)
+#Averaged flow rate for both sets (averaging per core) [Pitt and Tyrrell MIMS Data Sets]
 
 #Flow Rate (Individual) -----
-Flow_Rates_Bulk <- read_excel("~/Github/FlowThrough_CoastalAg/data/Pitt/PNFB/Pitt_North_Field(Buffer)[PNFB]_Flow.xlsx",
+Flow_Rates_Bulk <- read_excel("~/Github/FlowThrough_CoastalAg/data/Tyrrell/DN/TyrrellCo_Flow_copy.xlsx",
            sheet = "July2026",
-           range ="July2026!A1:L25")
+           range ="July2026!A1:I25")
 
 #Averaging the flow rate
+# Averaging the flow rate
 Flow_Rates_df <- Flow_Rates_Bulk %>%
-   mutate(
+  mutate(
     Average_mL_min = rowMeans(
-      select(., `7/15/25, Time: 1:08PM, P = 2.0, T1`, `7/16/25, Time: 7:59AM, P = 2.0, T2`),
+      as.data.frame(.[, c(
+        "T = 4:15 PM, (8/6), P = 2.0, T1",
+        "T = 7:35 AM, (8/7), P = 2.0, T2",
+        "T= 1:00 PM, (8/7/26) P= 2.0, T3"
+      )]),
       na.rm = TRUE
     ),
     Flow_rate_L_hr = Average_mL_min * 0.06
   ) %>%
-  select(CoreID, Flow_rate_L_hr) 
+  dplyr::select(CoreID, Flow_rate_L_hr)
 
 Flow_Rates_df <- Flow_Rates_df %>%
-  uncount(weights = 3)
+  tidyr::uncount(weights = 3)
 
-Flow_Rates_df <- Flow_Rates_df[-c(34, 35, 36, 37, 38, 39), ] # <-- This is to exclude the BP rows to make future calculations easier
+
+Flow_Rates_df <- Flow_Rates_df[-c(16, 17, 18, 34, 35, 36, 37, 38, 39), ] # <-- This is to exclude the BP rows to make future calculations easier
+
+Flow_Rates_df <- Flow_Rates_df[-c(1, 2, 3, 4, 5, 6, 7, 8, 9), ] # <-- This is to exclude the unused rows (ONLY IF THEY ARE UNUSED)
 
 ```
 
@@ -709,22 +717,22 @@ CV_Ar_value <- (sd(MIMS_fresh_BP$`uM_Ar`)) / mean(MIMS_fresh_BP$`uM_Ar`)
 Area_m2_value = 0.00311724531052447 # <-- Change Area Value if needed
 
 ##Fluxes
-N2_flux_value <- ((MIMS_fresh_Calc$`uM_N`) - (mean(MIMS_fresh_BP$`uM_N`))) * (Flow_Rates_df$Flow_rate_L_hr[1:33] / Area_m2_value)
+N2_flux_value <- ((MIMS_fresh_Calc$`uM_N`) - (mean(MIMS_fresh_BP$`uM_N`))) * (Flow_Rates_df$Flow_rate_L_hr[1:21] / Area_m2_value)
 
-O2_flux_value <- ((MIMS_fresh_Calc$`uM_O2`) - (mean(MIMS_fresh_BP$`uM_O2`))) * (Flow_Rates_df$Flow_rate_L_hr[1:33] / Area_m2_value)
+O2_flux_value <- ((MIMS_fresh_Calc$`uM_O2`) - (mean(MIMS_fresh_BP$`uM_O2`))) * (Flow_Rates_df$Flow_rate_L_hr[1:21] / Area_m2_value)
 
-Ar_flux_value <- ((MIMS_fresh_Calc$`uM_Ar`) - (mean(MIMS_fresh_BP$`uM_Ar`))) * (Flow_Rates_df$Flow_rate_L_hr[1:33] / Area_m2_value)
+Ar_flux_value <- ((MIMS_fresh_Calc$`uM_Ar`) - (mean(MIMS_fresh_BP$`uM_Ar`))) * (Flow_Rates_df$Flow_rate_L_hr[1:21] / Area_m2_value)
 
 Flux_Fresh <- data.frame(
   #sample = Flow_Rates_df$`CoreID`[1:31],
-  sample = MIMS_fresh_Calc$sample[1:33],
+  sample = MIMS_fresh_Calc$sample[1:21],
   CV_N2_Ar = paste0(round(CV_N2_Ar_value * 100, 2), "%"),
   CV_O2_Ar = paste0(round(CV_O2_Ar_value * 100, 2), "%"),
   CV_Ar = paste0(round(CV_Ar_value * 100, 2), "%"),
   N2_flux_umol_N_m2_hr_1 = N2_flux_value,
   O2_flux_umol_N_m2_hr_1 = O2_flux_value,
   Ar_flux_umol_N_m2_hr_1 = Ar_flux_value,
-  Flow_L_hr_1 = Flow_Rates_df$Flow_rate_L_hr [1:33],
+  Flow_L_hr_1 = Flow_Rates_df$Flow_rate_L_hr [1:21],
   Area_m2 = Area_m2_value
 )
 
@@ -744,14 +752,14 @@ CV_Ar_value <- (sd(MIMS_salt_BP$`uM_Ar`)) / mean(MIMS_salt_BP$`uM_Ar`)
 Area_m2_value = 0.00311724531052447 # <-- Change Area Value
 
 ##Flux Calculations
-N2_flux_value <- ((MIMS_salt_Calc$`uM_N`) - (mean(MIMS_salt_BP$`uM_N`))) * (Flow_Rates_df$Flow_rate_L_hr[34:66] / Area_m2_value)
+N2_flux_value <- ((MIMS_salt_Calc$`uM_N`) - (mean(MIMS_salt_BP$`uM_N`))) * (Flow_Rates_df$Flow_rate_L_hr[22:54] / Area_m2_value)
 
-O2_flux_value <- ((MIMS_salt_Calc$`uM_O2`) - (mean(MIMS_salt_BP$`uM_O2`))) * (Flow_Rates_df$Flow_rate_L_hr[34:66] / Area_m2_value)
+O2_flux_value <- ((MIMS_salt_Calc$`uM_O2`) - (mean(MIMS_salt_BP$`uM_O2`))) * (Flow_Rates_df$Flow_rate_L_hr[22:54] / Area_m2_value)
 
-Ar_flux_value <- ((MIMS_salt_Calc$`uM_Ar`) - (mean(MIMS_salt_BP$`uM_Ar`))) * (Flow_Rates_df$Flow_rate_L_hr[34:66] / Area_m2_value)
+Ar_flux_value <- ((MIMS_salt_Calc$`uM_Ar`) - (mean(MIMS_salt_BP$`uM_Ar`))) * (Flow_Rates_df$Flow_rate_L_hr[22:54] / Area_m2_value)
 
 Flux_Salt <- data.frame(
- #sample = Flow_Rates_df$`Core_ID`[34:66],
+ #sample = Flow_Rates_df$`Core_ID`[31:63],
   sample = MIMS_salt_Calc$sample[1:33],
   CV_N2_Ar = paste0(round(CV_N2_Ar_value * 100, 2), "%"),
   CV_O2_Ar = paste0(round(CV_O2_Ar_value * 100, 2), "%"),
@@ -759,7 +767,7 @@ Flux_Salt <- data.frame(
   N2_flux_umol_N_m2_hr_1 = N2_flux_value,
   O2_flux_umol_N_m2_hr_1 = O2_flux_value,
   Ar_flux_umol_N_m2_hr_1 = Ar_flux_value,
-  Flow_L_hr_1 = Flow_Rates_df$Flow_rate_L_hr[34:66],
+  Flow_L_hr_1 = Flow_Rates_df$Flow_rate_L_hr[22:54],
   Area_m2 = Area_m2_value
 )
 ```
@@ -782,16 +790,16 @@ View(Flow_Rate_df)
 # Combining Flux Tables into one
 ```{r}
 #load in time.csv
-CNH2_PNFB_TimePoints <- read.csv("~/Github/FlowThrough_CoastalAg/data/Pitt/PNFB/CNH2_PNFB_TimePoints.csv")
+CNH2_PNFB_TimePoints <- read.csv("~/Github/FlowThrough_CoastalAg/data/Tyrrell/DN/CNH2_DN_Timepoints.csv")
 
 Flux_Fresh_final <- Flux_Fresh %>%
   bind_cols(
-    MIMS_fresh_Calc %>% select(uM_Ar)
+    MIMS_fresh_Calc %>% dplyr::select(uM_Ar)
   )
 
 Flux_salt_final <- Flux_Salt %>%
   bind_cols(
-    MIMS_salt_Calc %>% select(uM_Ar)
+    MIMS_salt_Calc %>% dplyr::select(uM_Ar)
   )
 
 # Combine datasets
@@ -803,7 +811,7 @@ Flux_combined <- bind_rows(
 
 # Organize final dataframe
 Flux_combined <- Flux_combined %>%
-  select(-CV_N2_Ar, -CV_O2_Ar, -CV_Ar,
+  dplyr::select(-CV_N2_Ar, -CV_O2_Ar, -CV_Ar,
          -Flow_L_hr_1, -Area_m2) %>%
   mutate(
     #` ` = row_number(),
@@ -827,7 +835,7 @@ Flux_combined <- Flux_combined %>%
 # Export CSV
 write.csv(
   Flux_combined,
-  "~/Github/FlowThrough_CoastalAg/data/Pitt/PNFB/PNFB_Flux_combined.csv",
+  "~/Github/FlowThrough_CoastalAg/data/Tyrrell/DN/DN_Flux_combined.csv",
   row.names = FALSE
 )
 
