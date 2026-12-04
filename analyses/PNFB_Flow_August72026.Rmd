@@ -1,8 +1,8 @@
 ---
-title: "MRW_Flow_May2026"
+title: "PNFB_Flow_May2026"
 output: html_document
-date: "2026-06-04"
-author: "Colin G. Finlay"
+date: "`r format(Sys.time(), '%d %B, %Y')`"
+author: "Colin G. Finlay and O'Conall Eller"
 ---
 
 # Setup
@@ -59,21 +59,6 @@ Teros12_PNFB <- read.csv("../data/Pitt/PNFB/CNH2_PNFB_Design_and_Teros12.csv")
   #dplyr::select(Core_ID, Tank, Average_height_cm) # 24_salt, 8.9 cm
 ```
 
-# Average flow rate per core
-
-```{r}
-# Calculate average flow per Core and place in new df
-flow_avg <- Flow_waterCols |>
-  dplyr::group_by(Core_ID) |>
-  dplyr::summarise(avg_Flow_rate_L_hr = mean(Flow_rate_L_hr, na.rm = TRUE))
-
-# Remove malformed row
-flow_avg <- flow_avg |> dplyr::filter(Core_ID != "")
-
-# Write out csv
-#write.csv(flow_avg, "../csv_out/MRW_flow_avg.csv", row.names = FALSE)
-```
-
 # Data wrangling
 
 ```{r format date times}
@@ -92,6 +77,7 @@ PNFB_MIMS_fluxes <- PNFB_MIMS_fluxes %>%
 
 ```{r µM Ar}
 plot.uM.Ar <- ggplot(data = PNFB_MIMS_fluxes, aes(x = Time, y = uM_Ar)) +
+  geom_hline(yintercept = 10, linetype = "dashed", color = "red") +
   geom_line(linewidth = 1) +
   geom_point(size = 2) +
   facet_wrap(~ CoreID, nrow = 2) + 
@@ -243,6 +229,8 @@ plot.O2.flux
 # Drop outliers, average time points
 
 ```{r}
+# This is an example from previous analysis. Outliers not yet evaluated.
+
 # Only clear outlier is 26_fresh T2. In this case, both N2 and O2 fluxes are outliers, so we'll drop the entire T2 for 26_fresh
 PNFB_MIMS_fluxes <- PNFB_MIMS_fluxes %>%
   filter(Orig_ID != "26_fresh_L1_T2")

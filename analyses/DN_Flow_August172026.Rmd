@@ -1,8 +1,8 @@
 ---
 title: "DN_Flow_August172026"
 output: html_document
-date: "2026-06-04"
-author: "Colin G. Finlay"
+date: "`r format(Sys.time(), '%d %B, %Y')`"
+author: "Colin G. Finlay and O'Conall Eller"
 ---
 
 # Setup
@@ -37,7 +37,7 @@ require("patchwork")
 DN_MIMS_fluxes <- read.csv("../data/Tyrrell/DN/DN_Flux_combined.csv")
 
 # Teros 12 data from June and December 2025 (coordinates removed):
-Teros12_DN <- read.csv("../data/Pitt/DN/CNH2_DN_Design_and_Teros12.csv")
+#Teros12_DN <- read.csv("../data/Tyrrell/DN/CNH2_DN_Design_and_Teros12.csv")
 
 # Gravimetric soil moisture for pre-flow samples
 #Grav_moist <- read.csv("../data/Hyde/MRW/CNH2_MRW_GravMoisture.csv")
@@ -57,21 +57,6 @@ Teros12_DN <- read.csv("../data/Pitt/DN/CNH2_DN_Design_and_Teros12.csv")
   #dplyr::filter(Tank == "salt") |>
   #dplyr::slice_min(Average_height_cm, n = 1) |>
   #dplyr::select(Core_ID, Tank, Average_height_cm) # 24_salt, 8.9 cm
-```
-
-# Average flow rate per core
-
-```{r}
-# Calculate average flow per Core and place in new df
-flow_avg <- Flow_waterCols |>
-  dplyr::group_by(Core_ID) |>
-  dplyr::summarise(avg_Flow_rate_L_hr = mean(Flow_rate_L_hr, na.rm = TRUE))
-
-# Remove malformed row
-flow_avg <- flow_avg |> dplyr::filter(Core_ID != "")
-
-# Write out csv
-#write.csv(flow_avg, "../csv_out/MRW_flow_avg.csv", row.names = FALSE)
 ```
 
 # Data wrangling
@@ -123,7 +108,7 @@ plot.uM.Ar <- ggplot(data = DN_MIMS_fluxes, aes(x = Time, y = uM_Ar)) +
 plot.uM.Ar
 
 # Save file
-ggsave("../figures/Tyrrell/DN/Ar_conc.png", plot=plot.uM.Ar, device="png", path=NULL, scale=1, width=18.5, height=15, units = "cm", dpi=600, limitsize=TRUE, bg="white")
+#ggsave("../figures/Tyrrell/DN/Ar_conc.png", plot=plot.uM.Ar, device="png", path=NULL, scale=1, width=18.5, height=15, units = "cm", dpi=600, limitsize=TRUE, bg="white")
 ```
 
 ## Ar flux
@@ -161,7 +146,7 @@ plot.Ar.flux <- ggplot(data = DN_MIMS_fluxes, aes(x = Time, y = Ar_flux_umol_Ar_
 plot.Ar.flux
 
 # Save file
-ggsave("../figures/Tyrrell/DN/Ar_flux.png", plot=plot.Ar.flux, device="png", path=NULL, scale=1, width=18.5, height=15, units = "cm", dpi=600, limitsize=TRUE, bg="white")
+#ggsave("../figures/Tyrrell/DN/Ar_flux.png", plot=plot.Ar.flux, device="png", path=NULL, scale=1, width=18.5, height=15, units = "cm", dpi=600, limitsize=TRUE, bg="white")
 ```
 
 ## N2-N flux
@@ -199,7 +184,7 @@ plot.N2.flux <- ggplot(data = DN_MIMS_fluxes, aes(x = Time, y = N2_flux_umol_N_m
 plot.N2.flux
 
 # Save file
-ggsave("../figures/Tyrrell/DN/N2_flux.png", plot=plot.N2.flux, device="png", path=NULL, scale=1, width=18.5, height=15, units = "cm", dpi=600, limitsize=TRUE, bg="white")
+#ggsave("../figures/Tyrrell/DN/N2_flux.png", plot=plot.N2.flux, device="png", path=NULL, scale=1, width=18.5, height=15, units = "cm", dpi=600, limitsize=TRUE, bg="white")
 ```
 
 ## O2 flux
@@ -237,12 +222,14 @@ plot.O2.flux <- ggplot(data = DN_MIMS_fluxes, aes(x = Time, y = O2_flux_umol_O2_
 plot.O2.flux
 
 # Save file
-ggsave("../figures/Tyrrell/DN/O2_flux.png", plot=plot.O2.flux, device="png", path=NULL, scale=1, width=18.5, height=15, units = "cm", dpi=600, limitsize=TRUE, bg="white")
+#ggsave("../figures/Tyrrell/DN/O2_flux.png", plot=plot.O2.flux, device="png", path=NULL, scale=1, width=18.5, height=15, units = "cm", dpi=600, limitsize=TRUE, bg="white")
 ```
 
 # Drop outliers, average time points
 
 ```{r}
+# This is an example from previous analysis. Outliers not yet evaluated.
+
 # Only clear outlier is 26_fresh T2. In this case, both N2 and O2 fluxes are outliers, so we'll drop the entire T2 for 26_fresh
 DN_MIMS_fluxes <- DN_MIMS_fluxes %>%
   filter(Orig_ID != "26_fresh_L1_T2")
